@@ -1,0 +1,14 @@
+{
+  "name": "jev-tools",
+  "owner": {
+    "name": "Relace"
+  },
+  "description": "Claude Code tools for designing use cases on Jev, TypeSafe AI's decision model.",
+  "plugins": [
+    {
+      "name": "jev-use-case",
+      "source": "./plugins/jev-use-case",
+      "description": "Design, cost and test use cases for Jev, TypeSafe AI's decision model."
+    }
+  ]
+}

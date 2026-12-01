@@ -1,0 +1,5 @@
+{
+  "name": "jev-use-case",
+  "version": "0.1.0",
+  "description": "Turn a repeated judgment into a Jev decision spec: fit check, Choice/Score/Noul questions, confidence routing, cost estimate and calibration test plan."
+}
