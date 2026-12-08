@@ -1,5 +1,11 @@
 {
   "name": "jev-use-case",
-  "version": "0.1.0",
-  "description": "Turn a repeated judgment into a Jev decision spec: fit check, Choice/Score/Noul questions, confidence routing, cost estimate and calibration test plan."
+  "version": "0.1.1",
+  "description": "Turn a repeated judgment into a Jev decision spec: fit check, Choice/Score/Noul questions, confidence routing, cost estimate and calibration test plan.",
+  "author": {
+    "name": "Yiming Yan",
+    "url": "https://github.com/YimingYAN"
+  },
+  "license": "MIT",
+  "repository": "https://github.com/YimingYAN/jev-plugin"
 }

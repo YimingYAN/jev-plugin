@@ -19,3 +19,6 @@ claude plugin install jev-use-case@jev-tools
 Then ask "design a Jev use case for …", or run `/jev-use-case:jev-use-case`.
 
 Content is summarised from jevhub.io (independent of TypeSafe AI) as of November 2026. Check TypeSafe's docs before shipping.
+
+## License
+MIT. See [LICENSE](LICENSE).

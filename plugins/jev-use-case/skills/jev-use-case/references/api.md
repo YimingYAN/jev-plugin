@@ -5,7 +5,7 @@ As summarised by jevhub.io from TypeSafe's docs (October–November 2026). Check
 ## Ways to call
 - **Playground** (no code): paste an input, define questions, see probabilities. Best for testing question wording.
 - **HTTP:** `POST https://api.typesafe.ai/v1/systemone`, `Authorization: Bearer $TYPESAFE_API_KEY`.
-- **Python SDK:** `pip install typesafe-sdk` (Python 3.10+). Reads `TYPESAFE_API_KEY`; calls `jev-latest` by default.
+- **Python SDK:** `pip install typesafe-sdk` (Python 3.11+, SDK 0.7.6 as of December 2026). Reads `TYPESAFE_API_KEY`; calls `jev-latest` by default.
 - **Also available via:** Vercel AI Gateway, OpenRouter, LiteLLM, TanStack AI (`@tanstack/ai-typesafe`, `decide()`).
 - **Coding agents:** `npx skills add typesafe-ai/skills --skill typesafe-ai`; Claude Code plugin `claude plugin marketplace add typesafe-ai/skills` then `claude plugin install typesafe@typesafe-ai`.
 
