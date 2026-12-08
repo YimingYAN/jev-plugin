@@ -13,8 +13,6 @@ Reference files (read when the step needs them):
 - `references/use-case-catalog.md`: 16 proven use cases with their question sets and costs. Start here to find the nearest pattern.
 - `references/question-design.md`: rules for writing questions, and Jev's known weak spots.
 - `references/api.md`: request and response shapes, Python SDK, limits, where Jev is hosted.
-- `scripts/estimate_cost.py`: monthly cost from volume, input length and questions.
-- `scripts/calibrate.py`: accuracy by confidence band from a labelled CSV, and suggested thresholds.
 
 ## Step 1. Fit check
 
@@ -78,11 +76,13 @@ Define the **in-between path first**: who owns the review queue and how fast it 
 
 ## Step 7. Cost
 
-Run `scripts/estimate_cost.py` with the user's volume, words per item and question count, e.g.:
+Jev bills input tokens only: the state once per request, plus every question and option. Estimate per item:
 
-```bash
-python3 scripts/estimate_cost.py --items-per-month 100000 --words-per-item 250 --questions 4 --options-per-question 5
-```
+- state ≈ words × 1.33 tokens
+- each question ≈ 20 tokens + 12 per option (Score levels count as options; Noul ≈ 2)
+- cost per item = tokens × $0.042 / 1,000,000; show per 1,000 items, per month and per year
+
+Example: 250 words + 4 questions × 5 options → 333 + 4 × 80 = 653 tokens → 2.7¢ per 1,000 → $2.74 per month at 100,000 items. If the user has real requests, use `usage.input_tokens` instead of the estimate. Separate requests per question multiply the state cost, which is why everything goes in one request.
 
 Typical results land at 1–12¢ per 1,000 items. Mention that the price is TypeSafe's list price and may change.
 
@@ -90,7 +90,7 @@ Typical results land at 1–12¢ per 1,000 items. Mention that the price is Type
 
 1. Label 100–300 real items by hand (the right answer for each question that drives an action).
 2. Run them through Jev and save `label, prediction, confidence` per question to CSV.
-3. Run `scripts/calibrate.py results.csv --target-accuracy 0.95` to see accuracy per confidence band and the lowest safe auto-act threshold.
+3. Measure accuracy per confidence band (0.9+, 0.8–0.9, 0.7–0.8, 0.6–0.7, 0.5–0.6, below 0.5). For each question, the auto-act threshold is the lowest confidence at which items at or above it reach the target accuracy (e.g. 95%) with at least 20 items; report the share of items it automates. Everything below goes to review. For Noul, predict yes at p ≥ 0.5 and use max(p, 1 − p) as confidence. If the user's project has code, write this analysis in their language; otherwise do it on the CSV directly.
 4. Reorder Choice options and re-run a sample; Jev leans toward the first option, so answers should not change.
 5. Include adversarial and edge cases (injected instructions, non-English text if relevant).
 6. Log Jev's answer next to the reviewer's decision in production and re-tune thresholds after a few hundred items, and again whenever the model version changes.
@@ -116,7 +116,7 @@ Give the user this spec (adapt the headings, keep the content):
 |---|---|
 
 ## Cost
-<estimate_cost.py output: per 1,000 and per month>
+<tokens per item, cost per 1,000 items, per month>
 
 ## Test plan
 <labelled sample size, which questions to check, thresholds to tune>
