@@ -25,8 +25,12 @@ def main():
     require(size <= MAX_PACKAGE_BYTES, f"Installed package grew to {size} bytes.")
     selector = SKILL / "references/pattern-selector.md"
     require(selector.stat().st_size <= MAX_SELECTOR_BYTES, "Pattern selector exceeds 4 KiB.")
-    require(len(re.findall(r"^\| .*\*\*", selector.read_text(), re.M)) == 6,
-            "Use six pattern slots; replace or group an old one before adding another.")
+    # The second column starts with the pattern name followed by a period.
+    rows = [line.strip().split("|") for line in selector.read_text().splitlines()
+            if line.lstrip().startswith("|")][2:]
+    names = [row[2].partition(".")[0].strip(" *").casefold() for row in rows if len(row) >= 4]
+    require(len(rows) == len(set(names)) == 6 and all(names),
+            "Expected six rows with distinct, nonempty pattern names.")
     skill = (SKILL / "SKILL.md").read_text()
     for relative in re.findall(r"`(references/[^\s`]+)`", skill):
         require((SKILL / relative).is_file(), f"Missing packaged reference: {relative}")

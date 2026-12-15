@@ -58,7 +58,7 @@ Follow `references/question-design.md`. The essentials:
 - Noul: one claim per question; use the `true` / `false` criteria to settle edge cases. Never make "true" mean "no".
 - Write literally. Jev answers the question as written, not the one you meant.
 
-## Step 5. Fan out in one request
+## Step 5. Plan request stages
 
 Batch independent questions about the same input when most are needed. Skip a decision call when an exact rule already settles the action. If later questions depend on shortlisted candidates, new evidence or an earlier result, make a targeted second call and measure the extra latency and cost.
 
@@ -66,7 +66,7 @@ Trim the state to what the decisions need (subject + first part of an email, not
 
 ## Step 6. Routing rules
 
-Use thresholds tuned to the action and to held-out evidence, not fixed global defaults:
+Tune each action's thresholds on development data. Freeze them before evaluating once on a separate held-out set:
 - **High confidence:** only an already-authorized, reversible action whose host checks pass can run automatically.
 - **Uncertain, mixed or no match:** keep the incumbent path, clarify or route to a named reviewer.
 - **Timeout, invalid answer or unavailable evidence:** use the declared fallback; record separately from model abstention.
@@ -75,13 +75,15 @@ For Noul use the probability of the specific claim; for Choice/Score read the do
 
 ## Step 7. Cost
 
-Jev bills input tokens only: the state once per request, plus every question and option. Estimate per item:
+Jev bills input tokens only: the state once per request, plus every question and option. Estimate per request:
 
 - state ≈ words × 1.33 tokens
 - each question ≈ 20 tokens + 12 per option (Score levels count as options; Noul ≈ 2)
-- cost per item = tokens × $0.042 / 1,000,000; show per 1,000 items, per month and per year
+- cost per request = tokens × $0.042 / 1,000,000
 
-Example: 250 words + 4 questions × 5 options → 333 + 4 × 80 = 653 tokens → 2.7¢ per 1,000 → $2.74 per month at 100,000 items. If the user has real requests, use `usage.input_tokens` instead of the estimate. Separate requests per question multiply the state cost, which is why everything goes in one request.
+Example: 250 words + 4 questions × 5 options → 333 + 4 × 80 = 653 tokens → 2.7¢ per 1,000 → $2.74 per month at 100,000 items. If the user has real requests, use `usage.input_tokens` instead of the estimate.
+
+For each stage, count its full state (including repeated fields) and questions. Multiply its average request cost by calls per incoming item, then sum across stages. Include bypassed items in the denominator. For example, if 40% reach stage one and half of those reach stage two, budget 0.4 × first cost + 0.2 × second cost per item. State assumptions and show totals per 1,000 items, month and year.
 
 Typical results land at 1–12¢ per 1,000 items. Mention that the price is TypeSafe's list price and may change.
 
@@ -105,18 +107,18 @@ Give the user this spec (adapt the headings, keep the content):
 ## State
 <exactly which fields are sent, and how they're trimmed>
 
-## Questions (one request)
-<JSON request body, or Python SDK call>
+## Questions by stage
+<when each stage runs, its JSON request or SDK call, and when to skip it>
 
 ## Routing
 | Condition | Action |
 |---|---|
 
 ## Cost
-<tokens per item, cost per 1,000 items, per month>
+<tokens per request and calls per incoming item by stage, expected cost per 1,000 items, month and year>
 
 ## Test plan
-<labelled sample size, which questions to check, thresholds to tune>
+<development and held-out sample sizes, threshold selection on development data, held-out metrics>
 
 ## Risks
 <which weak spots apply and how the design handles them>
