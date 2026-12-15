@@ -83,7 +83,7 @@ category = response.answers["category"]
 if category.confidence < 0.5:
     route_to_human(email_text)
 elif category.choice == "spam":
-    archive(email_text)
+    suggest_spam_review(email_text)
 else:
     label(email_text, category.choice)
 ```

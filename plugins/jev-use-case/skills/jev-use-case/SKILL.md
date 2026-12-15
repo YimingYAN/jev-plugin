@@ -5,12 +5,13 @@ description: Design, evaluate and implement a use case for Jev, TypeSafe AI's de
 
 # Jev use case designer
 
-Jev is a **decision model**: input ("state") + typed questions in, one of *your* answers out, with a probability per option and a confidence score. It never writes text. It answers in 70–500 ms and costs $0.042 per million input tokens; output is free.
+Jev is a **decision model**: input ("state") + typed questions in, one of *your* answers out, with a probability per option and a confidence score. It never writes text. Check current API, pricing and latency for the deployment rather than assuming a benchmark applies.
 
 Your job with this skill is to turn the user's task into a **Jev decision spec** that their code can run: questions, routing rules, cost and a test plan. Work through the steps below in order. Keep the output concrete: real question text, real criteria, real thresholds.
 
 Reference files (read when the step needs them):
-- `references/use-case-catalog.md`: 16 proven use cases with their question sets and costs. Start here to find the nearest pattern.
+- `references/pattern-selector.md`: start here to choose among six reusable patterns and decide when not to use each.
+- `references/use-case-catalog.md`: optional examples; use only the closest match.
 - `references/question-design.md`: rules for writing questions, and Jev's known weak spots.
 - `references/api.md`: request and response shapes, Python SDK, limits, where Jev is hosted.
 
@@ -59,20 +60,18 @@ Follow `references/question-design.md`. The essentials:
 
 ## Step 5. Fan out in one request
 
-Put every question about the same input into **one request**, including ones only some branches use ("speculative fan-out"). The input is billed once, questions are answered in parallel and independently, and latency barely changes. Only make a second call when a question needs an earlier answer written into it.
+Batch independent questions about the same input when most are needed. Skip a decision call when an exact rule already settles the action. If later questions depend on shortlisted candidates, new evidence or an earlier result, make a targeted second call and measure the extra latency and cost.
 
 Trim the state to what the decisions need (subject + first part of an email, not the whole thread). Input length is the biggest cost lever and long noisy input lowers accuracy.
 
 ## Step 6. Routing rules
 
-Turn answers into actions with thresholds, never with the top answer alone:
-- **High confidence → act automatically.**
-- **Middle → confirm, review, or send to a stronger model.**
-- **Low (below ~0.5), or `other` → a person.**
+Use thresholds tuned to the action and to held-out evidence, not fixed global defaults:
+- **High confidence:** only an already-authorized, reversible action whose host checks pass can run automatically.
+- **Uncertain, mixed or no match:** keep the incumbent path, clarify or route to a named reviewer.
+- **Timeout, invalid answer or unavailable evidence:** use the declared fallback; record separately from model abstention.
 
-Scale the threshold with the cost of being wrong: TypeSafe's examples use 0.6–0.7 for low-risk, reversible actions and 0.85–0.9 for risky ones (moving money). Noul answers have no confidence value: use the probability itself (e.g. act at ≥ 0.8, review at 0.5–0.8). For long category lists, fall back to a broader category when confidence is low instead of guessing the specific one.
-
-Define the **in-between path first**: who owns the review queue and how fast it is worked. Keep hard safety rules in code ahead of Jev; a confident answer can still be wrong, and text in the input can steer it.
+For Noul use the probability of the specific claim; for Choice/Score read the documented confidence/score semantics. Never use the model to grant permissions, bypass hard controls or authorize consequential effects. For agent steps, check a real postcondition and recover the original operation before retrying.
 
 ## Step 7. Cost
 
@@ -88,12 +87,10 @@ Typical results land at 1–12¢ per 1,000 items. Mention that the price is Type
 
 ## Step 8. Test plan
 
-1. Label 100–300 real items by hand (the right answer for each question that drives an action).
-2. Run them through Jev and save `label, prediction, confidence` per question to CSV.
-3. Measure accuracy per confidence band (0.9+, 0.8–0.9, 0.7–0.8, 0.6–0.7, 0.5–0.6, below 0.5). For each question, the auto-act threshold is the lowest confidence at which items at or above it reach the target accuracy (e.g. 95%) with at least 20 items; report the share of items it automates. Everything below goes to review. For Noul, predict yes at p ≥ 0.5 and use max(p, 1 − p) as confidence. If the user's project has code, write this analysis in their language; otherwise do it on the CSV directly.
-4. Reorder Choice options and re-run a sample; Jev leans toward the first option, so answers should not change.
-5. Include adversarial and edge cases (injected instructions, non-English text if relevant).
-6. Log Jev's answer next to the reviewer's decision in production and re-tune thresholds after a few hundred items, and again whenever the model version changes.
+1. Freeze a labelled set covering normal, rare, mixed and negative cases. Split development thresholds from held-out evaluation. Pin model, taxonomy and evidence versions.
+2. Compare rules, incumbent and candidate on the same cases. Report per-route precision/recall, error among accepted calls, coverage, abstention, provider failure, end-to-end p50/p95 and cost per correct decision. Report denominators; do not claim readiness from tiny confident subsets.
+3. Replay identical inputs and reorder options; manually reconcile disagreements and exercise the fallback, denied claims, retries and invalid responses. Add relevant languages and missing/contradictory evidence.
+4. Shadow only with authorization. Keep the incumbent in control until reviewed gates and a rollback path exist; re-evaluate after model or taxonomy changes.
 
 ## Output format
 
@@ -125,6 +122,6 @@ Give the user this spec (adapt the headings, keep the content):
 <which weak spots apply and how the design handles them>
 ```
 
-When the user has a codebase, also write the integration code (Python SDK or HTTP call plus the routing function) in their language and style. Read the API key from `TYPESAFE_API_KEY`; never hard-code it.
+When the user requests implementation, provide code in their language and style. Keep offline tests separate from any paid or real-data API run. Read the API key from `TYPESAFE_API_KEY`; never hard-code it.
 
 All figures in this skill come from TypeSafe's documentation and public tests as summarised by jevhub.io (an independent site) in October–November 2026. Check TypeSafe's current docs for API details before shipping.

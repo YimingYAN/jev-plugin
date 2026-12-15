@@ -22,7 +22,7 @@
    - No confidence value; the probability itself is the signal.
 6. **Write literally and directly.** Jev answers the question as written. Avoid double negatives, "a property of a property", and multi-hop reasoning. Point to the relevant part of the input by name. If you find yourself explaining what you meant after a wrong answer, that explanation belongs in the instructions.
 7. **Split interpretive questions** into narrow literal ones and combine them in code, so weights live in code rather than in a prompt.
-8. **Batch everything about one input in one request.** Answers are independent of each other.
+8. **Batch independent questions about one input when most are needed.** Stage questions when later judgments require new evidence, a shortlist or an earlier result.
 9. **Keep the state small and clean.** Send only the fields the decisions need. Filter in code first, or use a cheap Noul relevance check to filter.
 
 ## Known weak spots (TypeSafe's "model jaggedness" page) and fixes
