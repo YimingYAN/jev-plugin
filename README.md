@@ -49,6 +49,10 @@ See [OpenAI’s GitHub import guide](https://help.openai.com/en/articles/2000150
 
 The installed API/cost reference uses historical public material. Check TypeSafe's current docs before shipping. This project is independent of TypeSafe.
 
+## Skill evaluations
+
+[Run the ten decision cases](evals/README.md) against the plugin and a baseline. Test the grader offline with `python3 -m unittest discover -s evals`.
+
 ## Dev helpers (not part of the plugin)
 `tools/` holds standard-library Python scripts for developing the plugin:
 - `tools/estimate_cost.py`: monthly cost from volume, input size and questions
