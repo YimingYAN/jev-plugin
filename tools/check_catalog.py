@@ -15,6 +15,15 @@ def require(ok, message):
         raise SystemExit(message)
 
 
+def check_required_outcomes(rows, required):
+    actual = {row["id"]: row["expected"] for row in rows}
+    missing = sorted(required.keys() - actual.keys())
+    changed = sorted(key for key in required.keys() & actual.keys()
+                     if required[key] != actual[key])
+    require(not missing, f"Missing required synthetic fixtures: {', '.join(missing)}")
+    require(not changed, f"Changed required synthetic outcomes: {', '.join(changed)}")
+
+
 def main():
     manifest = json.loads((PACKAGE / ".claude-plugin/plugin.json").read_text())
     market = json.loads((ROOT / ".claude-plugin/marketplace.json").read_text())
@@ -49,6 +58,8 @@ def main():
         require(set(row) == {"id", "example", "state", "expected", "rule"}
                 and all(isinstance(v, str) and v.strip() for v in row.values()),
                 f"Malformed fixture: {row!r}")
+    required = json.loads((ROOT / "examples/required-fixture-outcomes.json").read_text())
+    check_required_outcomes(rows, required)
     print(f"{size} installed bytes, six patterns, {len(all_ids)} documented fixture groups, "
           f"{len(rows)} synthetic fixtures verified; no model invoked.")
 

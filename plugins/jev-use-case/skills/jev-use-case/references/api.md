@@ -79,8 +79,13 @@ response = client.system_one(
         "needs_human": Noul(instructions="Does this email involve money, legal risk or an upset customer?"),
     },
 )
-category = response.answers["category"]
-if category.confidence < 0.5:
+category = response.answers.get("category")
+needs_human = getattr(response.answers.get("needs_human"), "noul", None)
+# Illustrative thresholds: tune on development data, freeze before evaluation.
+# Label only when the risk answer is present and confidently low.
+if needs_human is None or not 0.0 <= needs_human < 0.2:
+    route_to_human(email_text)
+elif category is None or not 0.5 <= category.confidence <= 1.0:
     route_to_human(email_text)
 elif category.choice == "spam":
     suggest_spam_review(email_text)

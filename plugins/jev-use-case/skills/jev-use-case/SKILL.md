@@ -5,7 +5,7 @@ description: Design, evaluate and implement a use case for Jev, TypeSafe AI's de
 
 # Jev use case designer
 
-Jev is a **decision model**: input ("state") + typed questions in, one of *your* answers out, with a probability per option and a confidence score. It never writes text. Check current API, pricing and latency for the deployment rather than assuming a benchmark applies.
+Jev is a **decision model**: input ("state") + typed questions in, a typed result out. Choice and Score report probabilities and confidence; Noul reports only the probability a claim is true. It never writes text. Check current API, pricing and latency for the deployment rather than assuming a benchmark applies.
 
 Your job with this skill is to turn the user's task into a **Jev decision spec** that their code can run: questions, routing rules, cost and a test plan. Work through the steps below in order. Keep the output concrete: real question text, real criteria, real thresholds.
 
