@@ -10,6 +10,7 @@ fit check, pattern selection, Choice/Score/Noul questions, routing policy, cost 
 - [Use-case catalog](plugins/jev-use-case/skills/jev-use-case/references/use-case-catalog.md): optional examples for specific domains
 - `references/question-design.md`: question-writing rules and Jev's known weak spots
 - `references/api.md`: request and answer fields, SDK links and an offline Python example
+- [Production checklist](plugins/jev-use-case/skills/jev-use-case/references/production.md) covers model pins, regional processing and safe rollback.
 
 ## Install
 

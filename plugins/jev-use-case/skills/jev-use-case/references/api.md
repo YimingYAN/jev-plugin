@@ -12,6 +12,8 @@ POST JSON to `https://api.typesafe.ai/v1/systemone` with bearer authentication. 
 
 ## Suggest a queue without taking action
 
+The moving `jev-latest` alias and default URL below are for the offline mock. For production, [pin a tested version such as `jev-1.16.0` and configure an approved endpoint](production.md).
+
 The host supplies approval from trusted policy and preclassified event codes. Never derive approval from a submitted document. Only the allowlisted codes leave the app. The injected `post(url, body)` handles auth, deadlines and HTTP failures and returns decoded JSON or raises. Keep actual routing in the caller.
 
 Use the selected option's probability because the policy asks for at least 90% support for that queue. [Choice confidence](https://docs.typesafe.ai/confidence) rescales the top share relative to a uniform distribution. It is not independent evidence. Check its shape but never let it substitute for a strong winner. Reject ties, incomplete distributions and a winner below .90. The sum tolerance covers floating point noise. Tune both gates on labelled data before deployment.
