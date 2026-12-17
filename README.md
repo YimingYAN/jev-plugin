@@ -4,11 +4,12 @@ A decision-design plugin with one skill, `jev-use-case`. It turns a repeated jud
 fit check, pattern selection, Choice/Score/Noul questions, routing policy, cost estimate and a calibration test plan.
 
 ## Contents
-- `plugins/jev-use-case/skills/jev-use-case/SKILL.md`: the 8-step workflow and output template
+- `plugins/jev-use-case/skills/jev-use-case/SKILL.md`: task-specific starting points
+- [Full design](plugins/jev-use-case/skills/jev-use-case/references/design.md) contains the eight steps and output template
 - [Pattern selector](plugins/jev-use-case/skills/jev-use-case/references/pattern-selector.md): six decision patterns, with when to use or avoid each
 - [Use-case catalog](plugins/jev-use-case/skills/jev-use-case/references/use-case-catalog.md): optional examples for specific domains
 - `references/question-design.md`: question-writing rules and Jev's known weak spots
-- `references/api.md`: request/response shapes, Python SDK, limits
+- `references/api.md`: request and answer fields, SDK links and an offline Python example
 
 ## Install
 
