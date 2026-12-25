@@ -1,6 +1,6 @@
 # Jev skill evaluations
 
-Ten constrained decision prompts cover the six patterns, staged cost, threshold selection, exact arithmetic and original writing. Each case passes only if every field matches, including JSON types. The score measures decisions and format compliance. It does not measure automatic skill discovery, full spec quality or Jev API accuracy.
+Fifteen constrained decision prompts cover the six patterns, staged cost, threshold selection, exact arithmetic, original writing, model selection, version pinning, porting between providers and no-fit handling. Each case passes only if every field matches, including JSON types. The score measures decisions and format compliance. It does not measure automatic skill discovery, full spec quality or Jev API accuracy.
 
 ## Offline
 
@@ -15,7 +15,7 @@ The tests use synthetic answers to check the grader. For any assistant, send jus
 
 ## Optional Claude Code comparison
 
-Use an authenticated Claude Code CLI with no global Jev installation or unrelated skills. Set MODEL to a pinned model ID. Each run makes ten Claude requests and may incur charges. Neither command needs Jev credentials.
+Use an authenticated Claude Code CLI with no global Jev installation or unrelated skills. Set MODEL to a pinned model ID. Each run makes fifteen Claude requests and may incur charges. Neither command needs Jev credentials.
 
 ```sh
 python3 evals/run_claude.py --model "$MODEL" --baseline > /tmp/baseline.jsonl
@@ -24,4 +24,4 @@ python3 tools/eval_skill.py /tmp/baseline.jsonl
 python3 tools/eval_skill.py /tmp/skill.jsonl
 ```
 
-The runner starts each prompt in an empty directory. The skill arm explicitly invokes the local plugin. The baseline omits both plugin and slash command. Check raw responses for invocation errors or extra prose before interpreting failures. Record the git revision, CLI version and model alongside both files. Compare paired failures and repeat before attributing small changes to the skill.
+The runner starts each prompt in an empty directory. The skill arm explicitly invokes the hub skill, which hands off to the model and pattern selectors. The baseline omits both plugin and slash command. Check raw responses for invocation errors or extra prose before interpreting failures. Record the git revision, CLI version and model alongside both files. Compare paired failures and repeat before attributing small changes to the skill.

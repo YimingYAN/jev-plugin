@@ -1,6 +1,29 @@
+---
+name: decision-pattern-selector
+description: Choose the workflow shape for a decision-model task - selective route, shortlist and rank, verify and escalate, receipt before verdict, screen then investigate, or filter then score. Use when deciding how many requests and stages a classification, routing, ranking, verification, guardrail or enrichment flow needs, what happens on no fit or low confidence, and which checks stay in code.
+---
+
 # Choose the decision pattern
 
 Start with code if the decision is exact. Use a decision model only where a repeatable, bounded semantic judgment changes what happens next. Use generation or investigation if the answer needs new text or new evidence.
+
+## Walk the tree
+
+Ask in order. Stop at the first yes.
+
+```
+1. Did an agent or tool claim an action finished?      -> Receipt before verdict
+2. Is there a proposed answer to check against sources? -> Verify and escalate
+3. Does every record in a stored set need the same
+   predicate or score?                                  -> Filter then score
+4. Must one or a few be picked from an existing
+   candidate set (hits, cards, records, skills)?        -> Shortlist and rank
+5. Does one item need several independent risk or
+   quality signals?                                     -> Screen then investigate
+6. Does a fixed label list pick the next path?          -> Selective route
+```
+
+A real workflow often chains two, for example Selective route into Verify and escalate. Name the primary pattern by the step that decides what happens next.
 
 | Use this when | Pattern and example | Don't use it when |
 | --- | --- | --- |
@@ -13,4 +36,15 @@ Start with code if the decision is exact. Use a decision model only where a repe
 
 Treat **no applicable answer**, **uncertain decision**, **unavailable evidence** and **provider failure** as distinct outcomes. Host code validates response fields, permissions and allowed effects. A confident result alone must not authorize tool execution, sending, payment, access, publication or safety exceptions.
 
-For a complete design, include the smallest permitted state, explicit questions/options, deterministic action/fallback, incumbent baseline, held-out errors and coverage per route, end-to-end latency and cost, and one negative test. Use a pinned model and a versioned taxonomy for comparisons. The repository README links to optional evidence and synthetic cases; the installed skill works without them.
+For a complete design, include the smallest permitted state, explicit questions/options, deterministic action/fallback, incumbent baseline, held-out errors and coverage per route, end-to-end latency and cost, and one negative test. Use a pinned model and a versioned taxonomy for comparisons.
+
+## Hand back
+
+```
+Pattern: <name>, then <second pattern if chained>
+Stages: <request 1 asks ...; request 2 only when ...>
+Question types: <Choice | Score | Noul per judgment>
+Outcomes: act / no fit / uncertain / evidence unavailable / provider failure -> <what code does for each>
+```
+
+`references/building-blocks.md` shows how each pattern is assembled from fan-out, companion Nouls, probability routing and composite scores, with per-model cautions. Pick the model with the `decision-model-selector` skill. Write the questions with the `jev-use-case` skill.

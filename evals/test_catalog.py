@@ -1,7 +1,7 @@
 import json
 import unittest
 
-from tools.check_catalog import ROOT, check_required_outcomes
+from tools.check_catalog import ROOT, check_required_outcomes, check_skills, pattern_names
 
 
 class RequiredFixtureTest(unittest.TestCase):
@@ -23,3 +23,13 @@ class RequiredFixtureTest(unittest.TestCase):
         row["expected"] = "start_new_retry"
         with self.assertRaisesRegex(SystemExit, "Changed required.*g2-timeout-retry"):
             check_required_outcomes(self.rows, self.required)
+
+
+class SkillLayoutTest(unittest.TestCase):
+    def test_three_skills_with_trees_and_links(self):
+        check_skills()
+
+    def test_selector_keeps_six_patterns(self):
+        names = pattern_names()
+        self.assertEqual(len(names), 6)
+        self.assertIn("selective route", names)
