@@ -32,3 +32,14 @@ class ReleaseTest(unittest.TestCase):
         for skill in ("jev-use-case", "decision-model-selector", "decision-pattern-selector"):
             self.assertIn(f"jev-use-case/skills/{skill}/SKILL.md", names)
         self.assertTrue(all(name.startswith("jev-use-case/") for name in names))
+
+    def test_archive_can_be_built_from_another_checkout(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            other = Path(tmp, "tagged/plugins/jev-use-case")
+            (other / ".claude-plugin").mkdir(parents=True)
+            (other / ".claude-plugin/plugin.json").write_text('{"version": "9.9.9"}')
+            (other / "__pycache__").mkdir()
+            (other / "__pycache__/x.pyc").write_text("skip me")
+            self.assertEqual(version(other), "9.9.9")
+            self.assertEqual(build_archive(Path(tmp, "c.zip"), other), 1)
+            self.assertEqual(zipfile.ZipFile(Path(tmp, "c.zip")).namelist(), ["jev-use-case/.claude-plugin/plugin.json"])

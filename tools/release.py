@@ -11,8 +11,8 @@ ARCHIVE = "jev-use-case.zip"
 SKIP = {"__pycache__", ".DS_Store"}
 
 
-def version():
-    return json.loads((PLUGIN / ".claude-plugin/plugin.json").read_text())["version"]
+def version(plugin=PLUGIN):
+    return json.loads((Path(plugin) / ".claude-plugin/plugin.json").read_text())["version"]
 
 
 def notes(release):
@@ -34,12 +34,13 @@ def notes(release):
     return text + "\n"
 
 
-def build_archive(out):
-    """Zip the installed plugin folder with fixed timestamps, so the same commit gives the same bytes."""
-    files = sorted(p for p in PLUGIN.rglob("*") if p.is_file() and not SKIP.intersection(p.parts))
+def build_archive(out, plugin=PLUGIN):
+    """Zip a plugin folder with fixed timestamps, so the same commit gives the same bytes."""
+    plugin = Path(plugin)
+    files = sorted(p for p in plugin.rglob("*") if p.is_file() and not SKIP.intersection(p.relative_to(plugin).parts))
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as archive:
         for path in files:
-            info = zipfile.ZipInfo(f"{PLUGIN.name}/{path.relative_to(PLUGIN).as_posix()}", (1980, 1, 1, 0, 0, 0))
+            info = zipfile.ZipInfo(f"{PLUGIN.name}/{path.relative_to(plugin).as_posix()}", (1980, 1, 1, 0, 0, 0))
             info.compress_type = zipfile.ZIP_DEFLATED
             info.external_attr = 0o644 << 16
             archive.writestr(info, path.read_bytes())
@@ -47,14 +48,14 @@ def build_archive(out):
 
 
 def main(argv):
-    if argv[1:] == ["version"]:
-        print(version())
+    if argv[1:2] == ["version"] and len(argv) in (2, 3):
+        print(version(*argv[2:]))
     elif len(argv) == 3 and argv[1] == "notes":
         Path(argv[2]).write_text(notes(version()))
-    elif len(argv) == 3 and argv[1] == "archive":
-        print(f"{build_archive(argv[2])} files in {argv[2]}")
+    elif argv[1:2] == ["archive"] and len(argv) in (3, 4):
+        print(f"{build_archive(*argv[2:])} files in {argv[2]}")
     else:
-        raise SystemExit("usage: release.py version | notes <file> | archive <file>")
+        raise SystemExit("usage: release.py version [plugin-dir] | notes <file> | archive <file> [plugin-dir]")
 
 
 if __name__ == "__main__":
