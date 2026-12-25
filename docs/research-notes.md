@@ -13,8 +13,35 @@ Reviewed 15 December 2026. These are **implementation leads**, not compatibility
 
 ## Maintenance rule
 
-Keep one installed skill. The selector is capped at six reusable patterns. Link a new industry example to an existing pattern unless it changes the decision shape, host control or evaluation. Replace weaker examples instead of growing the selector. Keep lengthy findings, dated numbers and offline fixtures in repository-level docs/examples, which the marketplace package does not include. Avoid adding dependencies or a provider adapter just to document a pattern.
+Keep three installed skills: the `jev-use-case` hub and one selector each for model and pattern. Add a skill only when it answers a new question that neither selector covers, and give it a tree and a fixed hand-back block. Each `SKILL.md` is capped at 6 KiB, each reference at 10 KiB and the package at 88 KiB; `tools/check_catalog.py` enforces this. The pattern selector is capped at six reusable patterns. Link a new industry example to an existing pattern unless it changes the decision shape, host control or evaluation. Replace weaker examples instead of growing the selector. Keep lengthy findings, dated numbers and offline fixtures in repository-level docs/examples, which the marketplace package does not include. Avoid adding dependencies or a provider adapter just to document a pattern. The model selector covers Jev, Gemini Decision, D3 and OpenAI Decisions; add a provider only when a user asks for it and a vendor document plus one independent source exist. Date every figure and re-read the sources before each release.
 
 Add a case only when an original source identifies the task and what the system does next. Record whether it is production measurement, shadow, offline benchmark, demo or proposal; note the denominator, baseline and what was not measured when available. Add a synthetic boundary case (wrong evidence, abstention, timeout, invalid answer, forbidden action or duplicate) before promoting it. Follow upstream docs for API, pricing and model changes; do not copy a threshold between questions or versions.
 
 The maintainer reviews one concise batch of candidates at a time. Prefer no change over another list of links. Keep publishing, new permissions, model calls and catalog edits separate.
+
+## Model landscape, December 2026
+
+Read 22–25 December 2026 for the 0.3.0 skills. Vendor pages state what a model accepts and costs. Independent pages supply comparisons. Nothing here was measured by this project, and no model was called.
+
+Vendor sources:
+
+- TypeSafe: [changelog](https://docs.typesafe.ai/changelog), [models and aliases](https://docs.typesafe.ai/models), [Jev 1.16 announcement](https://typesafe.ai/blog/jev-1-16), [how to build](https://docs.typesafe.ai/concepts/how-to-build-with-system-one), [patterns](https://docs.typesafe.ai/patterns), [confidence](https://docs.typesafe.ai/confidence), [model jaggedness](https://docs.typesafe.ai/model-jaggedness), [primitives](https://docs.typesafe.ai/primitives), [use-case map](https://docs.typesafe.ai/concepts/use-case-map), [question tuning cookbook](https://docs.typesafe.ai/cookbooks/question_tuning), [errors](https://docs.typesafe.ai/api/errors), [regional endpoints](https://docs.typesafe.ai/api/regional-endpoints).
+- Google: [Decisions API guide](https://aistudio.google.com/docs/decisions-api) and the [Gemini Decision 2 model page](https://aistudio.google.com/docs/models/gemini-decision-2).
+- vLLM Semantic Router: Hugging Face model cards for [`d3`](https://huggingface.co/vllm-sr/d3), [`d3-turbo`](https://huggingface.co/vllm-sr/d3-turbo), [`d3-ultra`](https://huggingface.co/vllm-sr/d3-ultra) and [`d3.1-nano`](https://huggingface.co/vllm-sr/d3.1-nano).
+- OpenAI: [Decisions guide](https://developers.openai.com/api/docs/guides/decisions).
+
+Independent sources:
+
+- [systemonemodels.org](https://systemonemodels.org): Jev against Gemini Decision 2, the OpenAI Decisions summary and the December ranking. Source of the AA Decision Index v2.1, JevBench v1.8.52 and Jev Decision Index 0.4.1 figures.
+- [nicklafferty.com](https://nicklafferty.com/blog/jev-vs-gemini-vs-openai-decision-models/), updated 19 December 2026: 29,460 requests over one person's CRM with hand labels. Source of the vague-versus-clear question result, the Jev 1.14 against 1.16 run, repeat-call flips and the rules-beat-models result.
+- [latent.space](https://latent.space/p/decision-models-security/), 10 December 2026: tool-call hijack guard test on Gemini Decision 1, Jev 1.14 and Clef.
+
+Not verified:
+
+- D3 scores are self-reported on its model cards and use an older index version than the Jev 1.16 rows. No independent board that was read lists D3.
+- No independent test of Jev 1.16 on injection resistance or repeat stability was found. The security figures describe Jev 1.14 and Gemini Decision 1.
+- OpenAI's context limit, option and level limits and `confidence` formula were not found in the guide that was read.
+- D3 Noul criteria key names and Score `confidence` semantics were not confirmed from the cards.
+- Gateways (OpenRouter, LiteLLM) were not tested.
+- MOBIUS 1.0, Perplexity Decider, Cloudflare Clef and Microsoft-Decision are outside the selector's scope.
+- Accuracy figures in earlier versions of the skill came from jevhub.io summaries of Jev 1.13 and 1.14 tests and were removed where they could not be re-read.

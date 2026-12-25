@@ -23,17 +23,18 @@ class Example(unittest.TestCase):
     def decide(self, approved=True):
         return self.example["suggest"](self.record, self.post, approved=approved)
 
-    def test_single_call_allowlist_and_noul_without_confidence(self):
+    def test_single_call_allowlist_and_pinned_model(self):
         self.assertEqual(self.decide(), "billing")
         self.post.assert_called_once()
         url, body = self.post.call_args.args
         self.assertEqual(url, "https://api.typesafe.ai/v1/systemone")
-        self.assertEqual(body["model"], "jev-latest")
+        self.assertEqual(body["model"], "jev-1.16.0")
         self.assertEqual(body["state"], {"events": ["double_charge"]})
         self.assertNotIn("SECRET", str(body))
         questions = body["questions"]
-        self.assertEqual(set(questions), {"risk", "team"})
+        self.assertEqual(set(questions), {"risk", "fits", "team"})
         self.assertEqual(questions["risk"]["type"], "noul")
+        self.assertEqual(questions["fits"]["type"], "noul")
         self.assertEqual(questions["team"]["type"], "choice")
         self.assertEqual(set(questions["team"]["criteria"]), set(self.team["probabilities"]))
 
@@ -55,7 +56,7 @@ class Example(unittest.TestCase):
             ([.89, .11], .78, "review"),
         ]:
             with self.subTest(shares=shares, confidence=confidence):
-                options = dict(zip(["billing", "access", "other"], shares))
+                options = dict(zip(["billing", "access", "orders"], shares))
                 self.team.update(probabilities=options, confidence=confidence)
                 self.assertEqual(self.example["winner"](self.team, options), expected)
 
@@ -66,24 +67,32 @@ class Example(unittest.TestCase):
         self.assertEqual(self.decide(), "review")
         self.assertEqual(self.post.call_count, 2)
 
-    def test_noul_gate(self):
-        for risk in (None, {}, {"type": "choice", "noul": .01},
-                     *({"type": "noul", "noul": v} for v in (.1, .99, False, -1, float("nan")))):
-            self.out["answers"]["risk"] = risk
-            self.assertEqual(self.decide(), "review")
-        del self.out["answers"]["risk"]
-        self.assertEqual(self.decide(), "review")
+    def test_noul_gates(self):
+        for key, good, bad in (("risk", .02, (.1, .99)), ("fits", .97, (.69, .2, 0))):
+            with self.subTest(key=key):
+                for answer in (None, {}, {"type": "choice", "noul": good},
+                               *({"type": "noul", "noul": v}
+                                 for v in (*bad, False, -1, float("nan")))):
+                    self.out["answers"][key] = answer
+                    self.assertEqual(self.decide(), "review")
+                del self.out["answers"][key]
+                self.assertEqual(self.decide(), "review")
+                self.out["answers"][key] = {"type": "noul", "noul": good}
+                self.assertEqual(self.decide(), "billing")
 
     def test_invalid_choice(self):
         for change in ({"type": "score"}, {"choice": "unknown"}, {"choice": "access"},
                        {"confidence": True}, {"probabilities": {"billing": 1}},
-                       {"probabilities": {"billing": .92, "access": .1, "other": .1}},
-                       {"probabilities": {"billing": .92, "access": -.1, "other": .18}}):
+                       {"probabilities": {"billing": .92, "access": .1}},
+                       {"probabilities": {"billing": .92, "access": .04, "other": .04}},
+                       {"probabilities": {"billing": 1.1, "access": -.1}}):
             self.out["answers"]["team"] = {**self.team, **change}
             self.assertEqual(self.decide(), "review")
         del self.out["answers"]["team"]
         self.assertEqual(self.decide(), "review")
 
-    def test_other_abstains(self):
-        self.team.update(choice="other", probabilities={"billing": .06, "access": .04, "other": .90})
+    def test_no_fit_overrides_a_confident_choice(self):
+        self.team.update(confidence=.98, probabilities={"billing": .99, "access": .01})
+        self.assertEqual(self.decide(), "billing")
+        self.out["answers"]["fits"]["noul"] = .2
         self.assertEqual(self.decide(), "review")
