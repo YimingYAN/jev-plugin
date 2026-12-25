@@ -50,6 +50,22 @@ Pattern selector, `plugins/jev-use-case/skills/decision-pattern-selector/`:
 
 The plugin helps design and test a decision spec. Installing it does not call any model, configure an API key, or give a skill permission to act on its recommendations.
 
+| Where | How it installs | How it updates |
+| --- | --- | --- |
+| Claude (claude.ai, desktop, Cowork) | Add this GitHub repo as a marketplace | Follows GitHub |
+| Claude Code | Two commands | One command, or automatic if you turn it on |
+| Codex CLI and desktop | Two commands | One command |
+| ChatGPT web | Upload the archive from the latest release | Upload the new archive |
+| ChatGPT managed workspace | An admin imports this GitHub repo | Daily sync |
+
+### Claude (claude.ai, desktop app, Cowork)
+
+1. Open [Plugins](https://claude.ai/customize/plugins) and choose **Add → Add marketplace**.
+2. Enter `YimingYAN/jev-plugin`.
+3. Select `jev-use-case` and choose **Add**.
+
+The plugin is saved to your account, so it is also available in Claude Code. Ask "Which decision model should we use for …" or "Design a decision-model workflow for …".
+
 ### Claude Code
 
 ```sh
@@ -57,7 +73,7 @@ claude plugin marketplace add YimingYAN/jev-plugin
 claude plugin install jev-use-case@jev-tools
 ```
 
-Ask "Design a decision-model workflow for …" or "Which decision model should we use for …", or run `/jev-use-case:jev-use-case`, `/jev-use-case:decision-model-selector` or `/jev-use-case:decision-pattern-selector`.
+Ask the same questions, or run `/jev-use-case:jev-use-case`, `/jev-use-case:decision-model-selector` or `/jev-use-case:decision-pattern-selector`. To update, run `claude plugin update jev-use-case@jev-tools`, or turn on auto-update for the marketplace under `/plugin` → **Marketplaces**.
 
 ### Codex CLI and desktop
 
@@ -66,17 +82,26 @@ codex plugin marketplace add YimingYAN/jev-plugin
 codex plugin add jev-use-case@jev-tools
 ```
 
-Alternatively, after adding the marketplace, open **Plugins** in Codex in the ChatGPT desktop app, choose the `jev-tools` source, and install `jev-use-case`. Start a new Codex session and ask it to use the `jev-use-case` skill; it hands off to the two selectors. These commands set up Codex, not ChatGPT web. See [OpenAI’s Codex marketplace guide](https://developers.openai.com/plugins/build/plugins#add-a-marketplace-from-the-cli).
+Alternatively, after adding the marketplace, open **Plugins** in Codex in the ChatGPT desktop app, choose the `jev-tools` source, and install `jev-use-case`. Start a new Codex session and ask it to use the `jev-use-case` skill; it hands off to the two selectors. To update, run `codex plugin marketplace upgrade jev-tools` and restart Codex. These commands set up Codex, not ChatGPT web. See [OpenAI’s Codex marketplace guide](https://developers.openai.com/plugins/build/plugins#add-a-marketplace-from-the-cli).
 
-### ChatGPT web (managed workspace)
+### ChatGPT web
 
-A workspace admin can import the same GitHub marketplace from [Admin Console](https://admin.openai.com/) → **Plugins** → **Add** → **Import marketplace**.
+1. Download [`jev-use-case.zip`](https://github.com/YimingYAN/jev-plugin/releases/latest/download/jev-use-case.zip) from the latest release.
+2. Open [Plugins](https://chatgpt.com/plugins) and choose **Add → Upload plugin archive**.
+3. Select the downloaded file.
+4. In a new chat, mention the plugin with `@` and ask it to design a decision.
 
-1. Set **Source** to `https://github.com/YimingYAN/jev-plugin`. Leave **Path** blank. Leave the ref blank to follow the default branch, or enter a published release tag for a fixed version.
+The upload is a copy and does not follow GitHub. For a new version, download the new archive and upload it again. Whether **Upload plugin archive** appears depends on your plan and, in a workspace, on your permissions. See [OpenAI’s plugin guide](https://help.openai.com/en/articles/20001256-plugins-in-chatgpt).
+
+### ChatGPT managed workspace (synced)
+
+A workspace admin can import this repo so that it syncs daily, from [Admin Console](https://admin.openai.com/) → **Plugins** → **Add** → **Import marketplace**.
+
+1. Set **Source** to `https://github.com/YimingYAN/jev-plugin`. Leave **Path** blank. Leave the ref blank to follow the default branch, or enter a release tag such as `v0.3.0` for a fixed version.
 2. Authorize GitHub and confirm `jev-use-case` appears in the import results. Set its installation policy to **Available** for the intended users.
-3. Open **Plugins** in the workspace and install `jev-use-case`. In a new chat, mention it and ask it to design a decision.
+3. Open **Plugins** in the workspace and install `jev-use-case`.
 
-See [OpenAI’s GitHub import guide](https://help.openai.com/en/articles/20001504-importing-and-syncing-plugin-marketplaces-from-github). Direct GitHub sync is a workspace admin feature. For personal ChatGPT, a compatible plugin ZIP is a manual copy where **Add ZIP file** is available, and does not sync with GitHub. See [personal plugin ZIPs](https://help.openai.com/en/articles/20001256-plugins-in-chatgpt) (upload availability depends on your account).
+See [OpenAI’s GitHub import guide](https://help.openai.com/en/articles/20001504-importing-and-syncing-plugin-marketplaces-from-github).
 
 ## Evidence and examples (not installed)
 - [Summit casebook](docs/summit-examples.md): five talks, with recipes and evidence limits.
