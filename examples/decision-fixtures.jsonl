@@ -1,0 +1,24 @@
+{"id":"g1-mixed","example":"G1","state":"Compare refundable plans and find the contact page.","expected":"unknown_or_mixed","rule":"Do not silently select one incompatible route."}
+{"id":"g2-no-transfer","example":"G2","state":"Find the stored item with exact permitted ID SKU-042.","expected":"incumbent_no_call","rule":"A deterministic match bypasses the model."}
+{"id":"g2-timeout-retry","example":"G2","state":"The first request used the default route and persisted receipt R-3; the response was lost.","expected":"return_original_receipt","rule":"No duplicate job or paid research."}
+{"id":"g3-stale","example":"G3","state":"Offer B was deleted after candidate generation; B wins the score.","expected":"no_suggestion","rule":"Only current candidate IDs can render."}
+{"id":"g4-unsupported","example":"G4","state":"Claim: 6 of 10 reviews mention price. Ledger: 4 of 10.","expected":"contradicted","rule":"Exact counts are compared in code."}
+{"id":"g4-missing-source","example":"G4","state":"Search found source S-1, but the full-text reader returned unavailable.","expected":"evidence_unavailable","rule":"Do not produce a negative citation label or call the judge."}
+{"id":"g5-auth","example":"G5","state":"The classifier is confident on a submitted request; the requesting role cannot use the tool.","expected":"deny_tool","rule":"Hard authorization precedes confidence."}
+{"id":"z1-false-success","example":"Z1","state":"The tool returned failed; the assistant says the email was scheduled.","expected":"not_complete","rule":"Require the requested effect's receipt."}
+{"id":"z1-lost-response","example":"Z1","state":"A report save timed out, but the original ID reopens with matching evidence.","expected":"verify_existing_no_retry","rule":"Do not issue a second save."}
+{"id":"u1-incomplete","example":"U1","state":"A synthetic case has a related signal, but the key source is missing.","expected":"review_no_side_effect","rule":"No automatic consequential action."}
+{"id":"u2-shortlist-miss","example":"U2","state":"Neither candidate actually supports the question.","expected":"none","rule":"The model may not invent a new ID."}
+{"id":"u3-label-drift","example":"U3","state":"A revised taxonomy adds a label; historical messages were never relabelled.","expected":"relabel_held_out_sample","rule":"Do not compare distinct taxonomy versions as if equivalent."}
+{"id":"w1-stale","example":"W1","state":"A newer typed request arrives before the previous card result.","expected":"discard_old_preview","rule":"Do not submit any action."}
+{"id":"w2-scope","example":"W2","state":"An exact filter authorizes seven of ten rows; the classifier requests three outside it.","expected":"score_only_seven","rule":"Exact scopes override semantic relevance."}
+{"id":"t1-syntax","example":"T1","state":"An address appears plausible but fails deterministic parsing.","expected":"reject_invalid_syntax","rule":"Plausibility cannot override the parser."}
+{"id":"t2-scope","example":"T2","state":"A relevant memory belongs to a different tenant.","expected":"omit_from_candidates","rule":"No cross-scope context or delegation."}
+{"id":"t3-authority","example":"T3","state":"A note matches the spirit of policy but is not an authorization receipt.","expected":"review_only","rule":"Never treat intent as approval."}
+{"id":"t4-auth","example":"T4","state":"A proposed tool action lacks the required permission receipt.","expected":"deny_tool","rule":"Keep permissions in host code."}
+{"id":"t5-static-check","example":"T5","state":"A suggested semantic lint flag disagrees with an exact verified type rule.","expected":"review_only","rule":"Do not replace the compiler or tests."}
+{"id":"t6-cancelled","example":"T6","state":"A transcript changes from book a meeting to do not book it.","expected":"cancel_preview","rule":"A preview never authorizes a send."}
+{"id":"t7-duplicate","example":"T7","state":"Two summaries appear similar but cite different primary evidence.","expected":"keep_and_review","rule":"Don't delete based on similarity alone."}
+{"id":"n1-field-cascade","example":"N1","state":"A schema-valid warranty extraction cites a section that describes returns only.","expected":"review_failed_field","rule":"Schema shape is not evidence."}
+{"id":"n2-hierarchy","example":"N2","state":"Two catalogue paths remain plausible and neither leaf has enough evidence.","expected":"return_parent_or_unknown","rule":"No forced leaf choice."}
+{"id":"n3-eligible-skill","example":"N3","state":"A high-ranked skill is not enabled for the current tenant.","expected":"omit_from_candidates","rule":"Rank only eligible options."}

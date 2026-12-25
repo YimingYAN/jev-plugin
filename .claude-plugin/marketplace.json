@@ -3,12 +3,12 @@
   "owner": {
     "name": "Relace"
   },
-  "description": "Claude Code tools for designing use cases on Jev, TypeSafe AI's decision model.",
+  "description": "Skills for building on decision models: TypeSafe Jev, Gemini Decision, D3 and OpenAI Decisions.",
   "plugins": [
     {
       "name": "jev-use-case",
       "source": "./plugins/jev-use-case",
-      "description": "Design, cost and test use cases for Jev, TypeSafe AI's decision model."
+      "description": "Choose a decision model and workflow pattern, then design, cost and test Choice/Score/Noul questions."
     }
   ]
 }

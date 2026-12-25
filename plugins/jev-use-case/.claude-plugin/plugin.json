@@ -1,7 +1,7 @@
 {
   "name": "jev-use-case",
-  "version": "0.1.2",
-  "description": "Turn a repeated judgment into a Jev decision spec: fit check, Choice/Score/Noul questions, confidence routing, cost estimate and calibration test plan.",
+  "version": "0.3.0",
+  "description": "Best practices for decision models (Jev, Gemini Decision, D3, OpenAI Decisions): pick the model, pick the workflow pattern, write Choice/Score/Noul questions, set thresholds, estimate cost and test.",
   "author": {
     "name": "Yiming Yan",
     "url": "https://github.com/YimingYAN"
