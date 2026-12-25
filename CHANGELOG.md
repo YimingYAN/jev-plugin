@@ -9,6 +9,7 @@
 - Replace the `other` option with a companion Noul for no-fit inputs, and threshold probabilities instead of provider-specific `confidence`.
 - Breaking for anyone linking to it: `references/pattern-selector.md` moved to `skills/decision-pattern-selector/SKILL.md`.
 - Replace the single 26 KiB package cap with per-file caps. Add five eval cases and offline tests for the layout and the worked scenario.
+- Add four open-ended eval cases under `evals/cases/` with written checks, and record the first comparison with 0.2.0 in `evals/README.md`.
 
 ## 0.2.0 (release candidate)
 

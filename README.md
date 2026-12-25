@@ -87,7 +87,7 @@ The installed references cite vendor documentation and independent tests read on
 
 ## Skill evaluations
 
-[Run the fifteen decision cases](evals/README.md) against the plugin and a baseline. Test the grader offline with `python3 -m unittest discover -s evals`.
+[Run the fifteen decision cases and four open-ended cases](evals/README.md) against the plugin and a baseline; the first open-ended comparison is recorded there. Test the grader offline with `python3 -m unittest discover -s evals`.
 
 ## Dev helpers (not part of the plugin)
 `tools/` holds standard-library Python scripts for developing the plugin:

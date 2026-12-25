@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: port-jev-to-gemini-decision-2
+expected_outcome: |
+  Working Gemini Decision 2 code with the right endpoint, auth, field names and criteria keys, plus a clear warning that the confidence threshold cannot be carried over and which behaviours differ.

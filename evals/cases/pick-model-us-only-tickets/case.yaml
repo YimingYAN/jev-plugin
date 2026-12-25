@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: pick-model-us-only-tickets
+expected_outcome: |
+  Recommends a specific decision model for US-only processing of text tickets, with the exact model ID and endpoint to configure, explains why not to ship a moving alias, mentions the self-hosted open-weight alternative, and says to validate on the team's own labelled tickets.
